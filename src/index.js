@@ -26,7 +26,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: 'pubmed_articles',
-        description: 'Unified tool for PubMed operations: search biomedical literature, retrieve article metadata, and download PDFs. Access over 35 million citations from the world\'s largest biomedical database. Use the method parameter to specify the operation type: search with keywords, advanced filtered search, get detailed metadata, or download full-text PDFs when available.',
+        description: 'Unified tool for PubMed operations: search biomedical literature, retrieve article metadata, and locate PDF links. Access over 35 million citations from the world\'s largest biomedical database. Use the method parameter to specify the operation type: search with keywords, advanced filtered search, get detailed metadata, or locate full-text PDFs when available.',
         inputSchema: {
           type: 'object',
           properties: {
@@ -43,6 +43,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: 'integer',
               default: 10,
               minimum: 1,
+              maximum: 200,
               description: 'For search methods: Maximum number of results to return (default: 10). Note: PubMed API may have its own limits and may return fewer results than requested.'
             },
             pmid: {
@@ -173,6 +174,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     return {
+      isError: true,
       content: [
         {
           type: 'text',

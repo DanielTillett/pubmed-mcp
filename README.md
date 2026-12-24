@@ -155,4 +155,10 @@ All methods return detailed article information including:
 }
 ```
 
-**Note**: This is an unofficial tool. Please respect PubMed's usage guidelines and rate limits when using this server. 
+**Note**: This is an unofficial tool. Please respect PubMed's usage guidelines and rate limits when using this server.
+
+## Local development
+
+Use Node.js 26 or later. Run `npm ci`, then `npm test` to build and exercise the server offline over MCP stdio. Start it with `npm start`.
+
+Search requests accept 1–200 results. The PDF method returns a PMC link when available. It does not download a file.

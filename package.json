@@ -8,10 +8,11 @@
     "pubmed-mcp-server": "build/index.js"
   },
   "scripts": {
-    "build": "rm -rf build && mkdir -p build && cp src/*.js build/",
+    "build": "rm -rf build && mkdir -p build && cp src/*.js build/ && chmod +x build/index.js",
     "start": "node build/index.js",
     "dev": "node src/index.js",
-    "clean": "rm -rf build"
+    "clean": "rm -rf build",
+    "test": "npm run build && node --test"
   },
   "keywords": [
     "mcp",
@@ -27,7 +28,7 @@
   ],
   "author": "OpenPharma Contributors",
   "license": "MIT",
-"files": [
+  "files": [
     "build",
     "README.md",
     "LICENSE"
@@ -38,11 +39,11 @@
   },
   "homepage": "https://github.com/openpharma-org/pubmed-mcp-server",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.15.0",
-    "axios": "^1.10.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "axios": "^1.23.0",
     "xml2js": "^0.6.2"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=26.0.0"
   }
 }
