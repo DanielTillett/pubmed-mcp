@@ -1,12 +1,15 @@
+import { createRequire } from 'node:module';
 import axios from 'axios';
 import xml2js from 'xml2js';
+
+const { version } = createRequire(import.meta.url)('../package.json');
 const base = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils/';
 
 async function request(endpoint, params) {
   const { data } = await axios.get(base + endpoint, {
     params: { db: 'pubmed', retmode: 'xml', ...params },
     timeout: 30000,
-    headers: { 'User-Agent': 'PubMed-MCP-Server/1.0.0' }
+    headers: { 'User-Agent': `PubMed-MCP-Server/${version}` }
   });
   const result = await xml2js.parseStringPromise(data, {
     explicitChildren: true, preserveChildrenOrder: true, charsAsChildren: true,

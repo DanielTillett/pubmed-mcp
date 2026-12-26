@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { createRequire } from 'node:module';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import {
@@ -8,10 +9,12 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { searchKeywords, searchAdvanced, getArticleMetadata, downloadFullTextPdf } from './pubmed-search.js';
 
+const { version } = createRequire(import.meta.url)('../package.json');
+
 const server = new Server(
   {
     name: 'pubmed-mcp-server',
-    version: '0.1.0',
+    version,
   },
   {
     capabilities: {
