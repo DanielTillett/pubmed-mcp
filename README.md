@@ -1,30 +1,65 @@
-# Unofficial PubMed MCP Server
+# PubMed MCP server
 
-A Model Context Protocol (MCP) server that provides access to PubMed's vast database of over 35 million biomedical citations. This server enables AI assistants and applications to search, retrieve metadata, and access full-text research articles from the world's largest biomedical literature database.
+Search indexed publications and retrieve article metadata by PubMed ID.
 
-## Features
+A PMID identifies a citation. Access to the citation does not guarantee access to a PDF.
 
-- **Keyword Search**: Search PubMed with natural language queries and medical terms
-- **Advanced Search**: Filter by author, journal, publication date, and more
-- **Rich Metadata**: Get comprehensive article information including abstracts, MeSH terms, and DOIs
-- **PDF Access**: Download full-text PDFs when available through PMC
-- **Fast & Reliable**: Built on NCBI's official E-utilities API
-- **MCP Compatible**: Works seamlessly with Claude Desktop and other MCP clients
+## Connect a client
 
-## Usage
+Use Node.js 26 or later. Run these commands in the repository directory.
+
+```sh
+npm ci
+npm test
+```
+
+Replace `/absolute/path/to` with the directory that contains your checkout. Add this entry to your client’s Model Context Protocol (MCP) configuration. The client starts the server over standard input and output.
 
 ```json
 {
   "mcpServers": {
     "pubmed": {
       "command": "node",
-      "args": ["/path/to/pubmed-mcp-server/build/index.js"]
+      "args": [
+        "/absolute/path/to/pubmed-mcp/build/index.js"
+      ]
     }
   }
 }
 ```
 
-## API Reference
+## Try a request
+
+Select `pubmed_articles` in your MCP client. Pass this JSON as the tool arguments.
+
+```json
+{
+  "method": "search_keywords",
+  "keywords": "migraine",
+  "num_results": 1
+}
+```
+
+## Use with BioClaw
+
+Set `PUBMED_MCP_SERVER_PATH` in BioClaw’s `.env` to the absolute path of this checkout. Run `npm run test:literature` from BioClaw to check the [whole suite](https://github.com/DanielTillett/bioclaw/blob/main/docs/servers.md). Prepare the other servers in the suite first.
+
+## Operation reference
+
+The server exposes 1 tool and 4 operations.
+
+### `pubmed_articles`
+
+Pass one of these values in `method`. Use `tools/list` to check the input schema. Each row shows the other fields in one example request. A dash means the example used only `method`.
+
+| Method | Example fields |
+| --- | --- |
+| `search_keywords` | `keywords`, `num_results` |
+| `search_advanced` | `term`, `num_results` |
+| `get_article_metadata` | `pmid` |
+| `get_article_pdf` | `pmid` |
+
+## API reference
 
 The server provides a single unified tool `pubmed_articles` with four methods:
 
@@ -104,7 +139,7 @@ Attempt to access the full-text PDF of an article.
 }
 ```
 
-## Response Format
+## Response format
 
 All methods return detailed article information including:
 
@@ -124,7 +159,7 @@ All methods return detailed article information including:
 }
 ```
 
-## Search Tips
+## Search tips
 
 ### Keyword Search Best Practices
 
@@ -156,9 +191,3 @@ All methods return detailed article information including:
 ```
 
 **Note**: This is an unofficial tool. Please respect PubMed's usage guidelines and rate limits when using this server.
-
-## Local development
-
-Use Node.js 26 or later. Run `npm ci`, then `npm test` to build and exercise the server offline over MCP stdio. Start it with `npm start`.
-
-Search requests accept 1–200 results. The PDF method returns a PMC link when available. It does not download a file.
