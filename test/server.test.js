@@ -45,3 +45,16 @@ test('keeps book chapters and articles when PubMed reports a search notice', asy
   assert.equal(rows[0].journal, 'Collected Works');
   assert.equal(rows[0].publication_date, '2024');
 });
+
+test('rejects an unsupported field even if the remaining terms matched', async () => {
+  for (const keywords of ['field-0', 'field-1']) {
+    await assert.rejects(call('search_keywords', { keywords }), /FieldNotFound/);
+  }
+});
+
+test('preserves the article array while surfacing unmatched phrases', async () => {
+  const result = await client.callTool({ name, arguments: { method: 'search_keywords', keywords: 'mixed' } });
+  assert.equal(JSON.parse(result.content[0].text).length, 2);
+  assert.match(result.content[1].text, /could not match/);
+  assert.deepEqual(result._meta.unmatched_phrases, ['term']);
+});

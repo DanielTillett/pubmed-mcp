@@ -86,6 +86,14 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   };
 });
 
+// Keep the first text block as the article array for existing readers.
+function searchResponse(results, unmatched) {
+  const content = [{ type: 'text', text: JSON.stringify(results, null, 2) }];
+  if (!unmatched.length) return { content };
+  content.push({ type: 'text', text: 'PubMed could not match one or more search phrases.' });
+  return { content, _meta: { unmatched_phrases: unmatched } };
+}
+
 // Handle tool calls
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
@@ -104,15 +112,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           throw new Error('keywords parameter is required for search_keywords');
         }
         
-        const results = await searchKeywords(keywords, num_results);
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify(results, null, 2)
-            }
-          ]
-        };
+        const unmatched = [];
+        const results = await searchKeywords(keywords, num_results, unmatched);
+        return searchResponse(results, unmatched);
       }
 
       case 'search_advanced': {
@@ -123,15 +125,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           ...searchParams 
         };
         
-        const results = await searchAdvanced(advancedParams);
-        return {
-          content: [
-            {
-              type: 'text',
-              text: JSON.stringify(results, null, 2)
-            }
-          ]
-        };
+        const unmatched = [];
+        const results = await searchAdvanced(advancedParams, unmatched);
+        return searchResponse(results, unmatched);
       }
 
       case 'get_article_metadata': {

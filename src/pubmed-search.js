@@ -24,17 +24,26 @@ function text(node) {
   return node?.$$?.map(text).join('') ?? node?._ ?? '';
 }
 
-async function searchPubMed(term, limit) {
+async function searchPubMed(term, limit, unmatched) {
   if (typeof term !== 'string' || !term.trim()) throw new Error('A search term is required');
   if (!Number.isInteger(limit) || limit < 1 || limit > 200) {
     throw new Error('num_results must be an integer from 1 to 200');
   }
   const { eSearchResult } = await request('esearch.fcgi', { term, retmax: limit });
-  if (eSearchResult?.ErrorList) console.warn('PubMed reported search term warnings');
+  for (const entry of eSearchResult?.ErrorList ?? []) {
+    for (const field of Object.keys(entry)) {
+      if (['$', '$$', '_', '#name'].includes(field)) continue;
+      if (field !== 'PhraseNotFound') throw new Error('PubMed rejected part of the query: ' + field);
+      unmatched.push(...entry[field].map(text));
+    }
+  }
   const ids = eSearchResult?.IdList?.[0]?.Id?.map(text) ?? [];
   if (!ids.length && text(eSearchResult?.Count?.[0]) !== '0') {
     throw new Error('Invalid PubMed search response');
   }
+  const count = text(eSearchResult?.Count?.[0]);
+  if ((count && (!/^\d+$/.test(count) || ids.length !== Math.min(Number(count), limit))) ||
+      new Set(ids).size !== ids.length) throw new Error('Incomplete PubMed result page');
   return ids.length ? fetchArticles(ids.slice(0, limit)) : [];
 }
 
@@ -150,11 +159,11 @@ function parseArticle(article, pmid) {
   };
 }
 
-async function searchKeywords(keywords, numResults = 10) {
-  return searchPubMed(keywords, numResults);
+async function searchKeywords(keywords, numResults = 10, unmatched = []) {
+  return searchPubMed(keywords, numResults, unmatched);
 }
 
-async function searchAdvanced(params) {
+async function searchAdvanced(params, unmatched = []) {
   let searchTerm = '';
 
   const terms = [];
@@ -187,7 +196,7 @@ async function searchAdvanced(params) {
     throw new Error('At least one search parameter is required');
   }
 
-  return searchPubMed(searchTerm, params.num_results ?? 10);
+  return searchPubMed(searchTerm, params.num_results ?? 10, unmatched);
 }
 
 async function getArticleMetadata(pmid) {

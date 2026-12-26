@@ -2,6 +2,12 @@ import axios from 'axios';
 
 axios.defaults.adapter = async ({ url, params }) => {
   if (url.endsWith('esearch.fcgi')) {
+    if (params.term.startsWith('field-')) {
+      const count = params.term.endsWith('1') ? 1 : 0;
+      return { data: `<eSearchResult><Count>${count}</Count>
+        <ErrorList><FieldNotFound>bad</FieldNotFound></ErrorList>
+        <IdList>${count ? '<Id>1</Id>' : ''}</IdList></eSearchResult>` };
+    }
     if (params.term === 'mixed') {
       return { data: '<eSearchResult><ErrorList><PhraseNotFound>term</PhraseNotFound></ErrorList>' +
         '<IdList><Id>3</Id><Id>1</Id></IdList></eSearchResult>' };
